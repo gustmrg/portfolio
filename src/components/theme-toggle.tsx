@@ -1,22 +1,35 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 
-import { Button } from "@/components/ui/button";
+const themeOrder = ["system", "light", "dark"] as const;
 
-export function ThemeToggle() {
-  const { setTheme, theme } = useTheme();
+export function ThemeToggle({ label }: { label: string }) {
+  const { setTheme, theme = "system" } = useTheme();
+  const mounted = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
+
+  const currentTheme = themeOrder.includes(theme as (typeof themeOrder)[number])
+    ? (theme as (typeof themeOrder)[number])
+    : "system";
+  const nextTheme = themeOrder[(themeOrder.indexOf(currentTheme) + 1) % themeOrder.length];
+  const Icon = currentTheme === "dark" ? Moon : currentTheme === "light" ? Sun : Monitor;
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+    <button
+      className="icon-button"
+      type="button"
+      onClick={() => setTheme(nextTheme)}
+      aria-label={`${label}: ${currentTheme}`}
+      title={`${label}: ${currentTheme}`}
+      disabled={!mounted}
     >
-      <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      <span className="sr-only">Toggle theme</span>
-    </Button>
+      <Icon aria-hidden="true" size={17} strokeWidth={1.8} />
+    </button>
   );
 }
